@@ -1,3 +1,4 @@
 //! AOC prelude.
 
-pub use crate::framework::{Framework, Solution};
+pub use crate::framework::Framework;
+pub use crate::solution::Solution;

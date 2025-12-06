@@ -30,7 +30,7 @@ fn main() -> Result<()> {
 
     let res = fw.cli();
     if let Err(e) = res {
-        eprintln!("Failed to get solution: {e}");
+        log::error!("Failed to get solution: {e}");
         std::process::exit(1);
     }
 

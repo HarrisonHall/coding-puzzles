@@ -15,19 +15,19 @@ impl Solution for Sol {
         let mut count = 0;
 
         for r in input.replace("\n", "").split(",") {
-            println!("r '{r}'");
+            log::debug!("r '{r}'");
             let mut range = Range::try_from(r)?;
-            println!("Parsed: {range:?}");
+            log::debug!("Parsed: {range:?}");
 
             while let Some(next_invalid) = range.next_invalid() {
                 // while let Some(next_invalid) = range.next_n_invalid() {
                 total += 1;
                 count += next_invalid;
-                println!("  Invalid: {next_invalid} total={total} count={count}");
+                log::debug!("  Invalid: {next_invalid} total={total} count={count}");
             }
         }
 
-        println!("Count={count}");
+        log::info!("Count={count}");
         Ok(())
     }
     fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
@@ -35,19 +35,19 @@ impl Solution for Sol {
         let mut count = 0;
 
         for r in input.replace("\n", "").split(",") {
-            println!("r '{r}'");
+            log::debug!("r '{r}'");
             let mut range = Range::try_from(r)?;
-            println!("Parsed: {range:?}");
+            log::debug!("Parsed: {range:?}");
 
             // while let Some(next_invalid) = range.next_invalid() {
             while let Some(next_invalid) = range.next_n_invalid() {
                 total += 1;
                 count += next_invalid;
-                println!("  Invalid: {next_invalid} total={total} count={count}");
+                log::debug!("  Invalid: {next_invalid} total={total} count={count}");
             }
         }
 
-        println!("Count={count}");
+        log::info!("Count={count}");
         Ok(())
     }
 }
@@ -66,7 +66,7 @@ impl Range {
         }
 
         self.next.increment_to_dup();
-        // println!("  ++ {self:?}");
+        // log::debug!("  ++ {self:?}");
         if self.next.num() <= self.right {
             return Some(self.next.num());
         }
@@ -80,7 +80,7 @@ impl Range {
         }
 
         self.next.increment_to_n_dup();
-        // println!("  ++ {self:?}");
+        // log::debug!("  ++ {self:?}");
         if self.next.num() <= self.right {
             return Some(self.next.num());
         }
@@ -173,7 +173,7 @@ impl NumBuf {
     fn increment_to_dup(&mut self) {
         // If buf is odd, advance to even.
         if self.buf.len() % 2 == 1 {
-            // println!("  - Advance to even.");
+            // log::debug!("  - Advance to even.");
             for c in &mut self.buf {
                 *c = 0;
             }
@@ -200,7 +200,7 @@ impl NumBuf {
             }
         }
         if left_greater {
-            // println!("  - Left greater!");
+            // log::debug!("  - Left greater!");
             // Copy over.
             for (i, j) in left_range.zip(right_range) {
                 self.buf[j] = self.buf[i];
@@ -218,7 +218,7 @@ impl NumBuf {
             }
         }
         if all_nines {
-            // println!("  - All 9s, power-up!");
+            // log::debug!("  - All 9s, power-up!");
             self.buf.insert(0, 0);
             for c in &mut self.buf {
                 *c = 0;
@@ -231,7 +231,7 @@ impl NumBuf {
         }
 
         // Increment left half.
-        // println!("  - Increment left!");
+        // log::debug!("  - Increment left!");
         for i in left_range.clone().rev() {
             if self.buf[i] == 9 {
                 self.buf[i] = 0;
@@ -283,9 +283,8 @@ impl NumBuf {
             return false;
         }
         let num_chunks = buf.len().div_euclid(chunk_size);
-        // println!("  - n equals {chunk_size} {num_chunks} {}", buf.len());
+        // log::debug!("  - n equals {chunk_size} {num_chunks} {}", buf.len());
         for chunk in 0..(num_chunks - 1) {
-            // println!("HERE!");
             if !NumBuf::equal_bufs(
                 &buf[chunk * chunk_size..(chunk + 1) * chunk_size],
                 &buf[(chunk + 1) * chunk_size..(chunk + 2) * chunk_size],

@@ -12,12 +12,12 @@ pub struct Sol;
 impl Solution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut w = IngredientList::try_from(input)?;
-        println!("Count: {}", w.count());
+        log::info!("Count: {}", w.count());
         Ok(())
     }
     fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
         let mut w = IngredientList::try_from(input)?;
-        println!("Valids: {}", w.total_fresh_possible());
+        log::info!("Valids: {}", w.total_fresh_possible());
         Ok(())
     }
 }
@@ -34,7 +34,6 @@ impl IngredientList {
 
         for ingredient in &self.ingredients {
             if self.is_fresh(*ingredient) {
-                // println!("Fresh: {ingredient}");
                 c += 1;
             }
         }
@@ -46,11 +45,7 @@ impl IngredientList {
         let mut set = RangeSet::new();
 
         for range in &self.valid_ranges {
-            // println!("Inserting: {range:?}");
             set.add(range.clone());
-            // println!("Set: {set:?}\n");
-            // let mut line = String::new();
-            // let b1 = std::io::stdin().read_line(&mut line).unwrap();
         }
 
         return set.total();
@@ -60,7 +55,7 @@ impl IngredientList {
         let mut set = HashSet::new();
 
         for range in &self.valid_ranges {
-            println!("Range: {range:?}");
+            log::debug!("Range: {range:?}");
             for i in range.lower..range.higher + 1 {
                 set.insert(i);
             }
@@ -132,7 +127,7 @@ impl TryFrom<&str> for ValidRange {
             .map(|v| match v.parse::<u64>() {
                 Ok(d) => d,
                 Err(e) => {
-                    eprintln!("InvalidRange not a number {v}");
+                    log::error!("InvalidRange not a number {v}");
                     0
                 }
             })
@@ -198,7 +193,7 @@ impl RangeSet {
             let lower = range.lower.min(self.ranges[lower_match.unwrap()].lower);
             let higher = range.higher.max(self.ranges[higher_match.unwrap()].higher);
             for i in 0..(higher_match.unwrap() - lower_match.unwrap() + 1) {
-                println!("  - Removing {:?}", self.ranges[lower_match.unwrap()]);
+                log::debug!("  - Removing {:?}", self.ranges[lower_match.unwrap()]);
                 self.ranges.remove(lower_match.unwrap());
             }
             self.ranges
@@ -213,7 +208,7 @@ impl RangeSet {
             let mut i = 0usize;
             while i < self.ranges.len() {
                 if range.contains(self.ranges[i].lower) && range.contains(self.ranges[i].higher) {
-                    println!("  - Removing {:?}", self.ranges[i]);
+                    log::debug!("  - Removing {:?}", self.ranges[i]);
                     self.ranges.remove(i);
                     continue;
                 }

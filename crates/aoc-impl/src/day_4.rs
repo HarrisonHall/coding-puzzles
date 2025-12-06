@@ -9,12 +9,12 @@ pub struct Sol;
 impl Solution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut w = Warehouse::try_from(input)?;
-        println!("Count: {}", w.count());
+        log::info!("Count: {}", w.count());
         Ok(())
     }
     fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
         let mut w = Warehouse::try_from(input)?;
-        println!("Count: {}", w.count_and_remove_all());
+        log::info!("Count: {}", w.count_and_remove_all());
         Ok(())
     }
 }

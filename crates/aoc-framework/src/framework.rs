@@ -2,7 +2,8 @@
 
 use std::collections::HashMap;
 
-use clap::{Parser, ValueEnum};
+use crate::cli::{Cli, Mode, Parser};
+use crate::solution::Solution;
 
 /// Framework for advent-of-code.
 pub struct Framework {
@@ -80,7 +81,12 @@ impl Framework {
     pub fn cli(&self) -> anyhow::Result<()> {
         let cli = Cli::parse();
 
-        // TODO - logging.
+        crate::logging::init();
+        if cli.verbose {
+            log::set_max_level(log::LevelFilter::Debug);
+        }
+
+        log::info!("AOC-{} - day {}", cli.year, cli.day);
 
         let inputs = self.get_input(cli.year, cli.day, cli.mode)?;
         let sol = self.get_solution(cli.year, cli.day)?;
@@ -126,45 +132,5 @@ impl Default for Framework {
             inputs: HashMap::new(),
             test_inputs: HashMap::new(),
         }
-    }
-}
-
-#[derive(Parser, Debug)]
-#[command(version, about, long_about = "Advent-of-code CLI.")]
-struct Cli {
-    /// Solution year.
-    year: u16,
-    /// Solution day.
-    day: u8,
-    /// The run mode (run, test).
-    #[arg(value_enum)]
-    mode: Mode,
-    /// Which part to run.
-    #[arg(short, long, default_value = "1")]
-    part: u8,
-    /// Verbose flag.
-    #[arg(short, long)]
-    verbose: bool,
-}
-
-/// Run mode.
-#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
-enum Mode {
-    /// The run main solution.
-    Run,
-    /// Run the test solution.
-    Test,
-}
-
-/// A day challenge solution.
-pub trait Solution {
-    /// The part 1 solution.
-    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
-        anyhow::bail!("Unimplemented.");
-    }
-
-    /// The part 2 solution.
-    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
-        anyhow::bail!("Unimplemented.");
     }
 }

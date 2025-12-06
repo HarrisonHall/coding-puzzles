@@ -4,7 +4,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-pub mod framework;
+mod cli;
+mod framework;
+mod logging;
 pub mod prelude;
+mod solution;
 
 pub use prelude::*;

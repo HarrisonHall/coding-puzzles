@@ -15,11 +15,11 @@ impl Solution for Sol {
                 Ok(turn) => {
                     zero_dial.turn(turn);
                 }
-                Err(e) => eprintln!("Failed: {e}"),
+                Err(e) => log::error!("Failed: {e}"),
             }
         }
 
-        println!("Zero dial: {}", zero_dial.zeros);
+        log::info!("Zero dial: {}", zero_dial.zeros);
 
         Ok(())
     }
@@ -32,11 +32,11 @@ impl Solution for Sol {
                 Ok(turn) => {
                     click_dial.turn(turn);
                 }
-                Err(e) => eprintln!("Failed: {e}"),
+                Err(e) => log::error!("Failed: {e}"),
             }
         }
 
-        println!("Click dial: {}", click_dial.zeros);
+        log::info!("Click dial: {}", click_dial.zeros);
 
         Ok(())
     }
@@ -62,7 +62,7 @@ impl ZeroDial {
         if self.dial == 0 {
             self.zeros += 1;
         }
-        println!("{prev:?} -> {t:?} -> {self:?}");
+        log::debug!("{prev:?} -> {t:?} -> {self:?}");
     }
 }
 
@@ -103,7 +103,7 @@ impl ClickDial {
         //     self.zeros += 1;
         // }
         self.zeros += wraps;
-        println!("{prev:?} -> {t:?} -> {self:?}");
+        log::debug!("{prev:?} -> {t:?} -> {self:?}");
     }
 }
 
@@ -150,7 +150,7 @@ impl TryFrom<&str> for Turn {
             }
         } as i32;
 
-        // println!("Turn {} to {}", value, by * dir);
+        // log::debug!("Turn {} to {}", value, by * dir);
         Ok(Turn(by * dir))
     }
 }

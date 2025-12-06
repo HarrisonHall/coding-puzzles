@@ -9,12 +9,12 @@ pub struct Sol;
 impl Solution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut c = Calculations::try_from(input)?;
-        println!("Count: {}", c.total());
+        log::info!("Count: {}", c.total());
         Ok(())
     }
     fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
         let cc = CephCalculations::try_from(input)?;
-        println!("Rot: {}", cc.total());
+        log::info!("Rot: {}", cc.total());
         Ok(())
     }
 }
@@ -28,12 +28,12 @@ struct Calculation {
 
 impl Calculation {
     fn calculate(&self) -> u64 {
-        // println!("Calc: {:?}", self);
+        // log::debug!("Calc: {:?}", self);
         self.operation.operate(&self.values)
     }
 
     // fn rotate(&mut self) {
-    //     println!("Calc: {:?}", self);
+    //     log::debug!("Calc: {:?}", self);
 
     //     let mut new_nums: Vec<String> = self.values.iter().map(|_| String::new()).collect();
     //     for (i, num) in self.values.iter().enumerate() {
@@ -49,7 +49,7 @@ impl Calculation {
     //         }
     //     }
 
-    //     println!("Rotted: {:?}", self);
+    //     log::debug!("Rotted: {:?}", self);
     // }
 }
 
@@ -181,7 +181,7 @@ impl TryFrom<&str> for CephCalculations {
             }
         }
 
-        // println!("Calcs: {:?}", calcs);
+        // log::debug!("Calcs: {:?}", calcs);
 
         Ok(Self {
             calculations: calcs,

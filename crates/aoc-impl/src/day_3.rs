@@ -11,22 +11,22 @@ impl Solution for Sol {
         let mut total: u64 = 0;
         for line in input.split("\n") {
             let s = Scanner::new(line);
-            println!("s: {s:?}");
+            log::debug!("s: {s:?}");
             total += s.max_joltage();
         }
 
-        println!("Total: {}", total);
+        log::info!("Total: {}", total);
         Ok(())
     }
     fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
         let mut total: u64 = 0;
         for line in input.split("\n") {
             let s = Scanner::new(line);
-            println!("s: {s:?}");
+            log::debug!("s: {s:?}");
             total += s.max_n_joltage(12);
         }
 
-        println!("Total: {}", total);
+        log::info!("Total: {}", total);
         Ok(())
     }
 }
@@ -88,7 +88,7 @@ impl Scanner {
     }
 
     fn max_n_joltage_internal(buf: &[u64], n: usize) -> u64 {
-        // println!("Checking: {buf:?} n={n}");
+        // log::debug!("Checking: {buf:?} n={n}");
         if n == 0 {
             return 0;
         }
@@ -114,30 +114,7 @@ impl Scanner {
             }
         }
 
-        // println!("Max n={n} max={max} buf={buf:?}");
+        // log::debug!("Max n={n} max={max} buf={buf:?}");
         max
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // #[test]
-    // fn test_input() -> Result<()> {
-    //     let input = Inputs::read_input(3, "test_input")?;
-
-    //     let mut total: u64 = 0;
-    //     for line in input.split("\n") {
-    //         let s = Scanner::new(line);
-    //         println!("s: {s:?}");
-    //         let j = s.max_n_joltage(12);
-    //         total += j;
-    //         println!("Max: {total}");
-    //         // break;
-    //     }
-
-    //     println!("Total: {}", total);
-    //     Ok(())
-    // }
 }
