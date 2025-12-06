@@ -4,18 +4,19 @@
 
 use super::*;
 
-pub fn day_6() -> Result<()> {
-    let input = Inputs::read_input(6, "input")?;
+pub struct Sol;
 
-    let mut c = Calculations::try_from(input.as_str())?;
-
-    println!("Count: {}", c.total());
-
-    let cc = CephCalculations::try_from(input.as_str())?;
-    // println!("CC: {:?}", cc);
-    println!("Rot: {}", cc.total());
-
-    Ok(())
+impl Solution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        let mut c = Calculations::try_from(input)?;
+        println!("Count: {}", c.total());
+        Ok(())
+    }
+    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
+        let cc = CephCalculations::try_from(input)?;
+        println!("Rot: {}", cc.total());
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -212,25 +213,5 @@ impl TryFrom<&str> for Operation {
             "+" => Ok(Self::Add),
             _ => bail!("Invalid operation: `{value}`"),
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_input() -> Result<()> {
-        let input = Inputs::read_input(6, "test_input")?;
-
-        let mut c = Calculations::try_from(input.as_str())?;
-
-        println!("Count: {}", c.total());
-
-        let cc = CephCalculations::try_from(input.as_str())?;
-        // println!("CC: {:?}", cc);
-        println!("Rot: {}", cc.total());
-
-        Ok(())
     }
 }

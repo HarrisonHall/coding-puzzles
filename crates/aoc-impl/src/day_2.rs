@@ -7,27 +7,49 @@
 
 use super::*;
 
-pub fn day_2() -> Result<()> {
-    let input = Inputs::read_input(2, "input")?;
+pub struct Sol;
 
-    let mut total = 0;
-    let mut count = 0;
+impl Solution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        let mut total = 0;
+        let mut count = 0;
 
-    for r in input.replace("\n", "").split(",") {
-        println!("r '{r}'");
-        let mut range = Range::try_from(r)?;
-        println!("Parsed: {range:?}");
+        for r in input.replace("\n", "").split(",") {
+            println!("r '{r}'");
+            let mut range = Range::try_from(r)?;
+            println!("Parsed: {range:?}");
 
-        // while let Some(next_invalid) = range.next_invalid() {
-        while let Some(next_invalid) = range.next_n_invalid() {
-            total += 1;
-            count += next_invalid;
-            println!("  Invalid: {next_invalid} total={total} count={count}");
+            while let Some(next_invalid) = range.next_invalid() {
+                // while let Some(next_invalid) = range.next_n_invalid() {
+                total += 1;
+                count += next_invalid;
+                println!("  Invalid: {next_invalid} total={total} count={count}");
+            }
         }
-    }
 
-    println!("Count={count}");
-    Ok(())
+        println!("Count={count}");
+        Ok(())
+    }
+    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
+        let mut total = 0;
+        let mut count = 0;
+
+        for r in input.replace("\n", "").split(",") {
+            println!("r '{r}'");
+            let mut range = Range::try_from(r)?;
+            println!("Parsed: {range:?}");
+
+            // while let Some(next_invalid) = range.next_invalid() {
+            while let Some(next_invalid) = range.next_n_invalid() {
+                total += 1;
+                count += next_invalid;
+                println!("  Invalid: {next_invalid} total={total} count={count}");
+            }
+        }
+
+        println!("Count={count}");
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -301,36 +323,4 @@ impl NumBuf {
         }
         self.buf.insert(0, 1);
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // #[test]
-    // fn test_day_2() -> Result<()> {
-    //     let input = String::from(
-    //         "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124",
-    //         // "11-22",
-    //     );
-
-    //     let mut total = 0;
-    //     let mut count = 0;
-
-    //     for r in input.split(",") {
-    //         let mut range = Range::try_from(r)?;
-    //         println!("Parsed: {range:?}");
-
-    //         // while let Some(next_invalid) = range.next_invalid() {
-    //         while let Some(next_invalid) = range.next_n_invalid() {
-    //             total += 1;
-    //             count += next_invalid;
-    //             println!("  Invalid: {next_invalid} total={total} count={count}");
-    //         }
-    //     }
-
-    //     println!("Count={count}");
-
-    //     Ok(())
-    // }
 }

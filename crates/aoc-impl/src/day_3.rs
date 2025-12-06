@@ -4,18 +4,31 @@
 
 use super::*;
 
-pub fn day_3() -> Result<()> {
-    let input = Inputs::read_input(3, "input")?;
+pub struct Sol;
 
-    let mut total: u64 = 0;
-    for line in input.split("\n") {
-        let s = Scanner::new(line);
-        println!("s: {s:?}");
-        total += s.max_n_joltage(12);
+impl Solution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        let mut total: u64 = 0;
+        for line in input.split("\n") {
+            let s = Scanner::new(line);
+            println!("s: {s:?}");
+            total += s.max_joltage();
+        }
+
+        println!("Total: {}", total);
+        Ok(())
     }
+    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
+        let mut total: u64 = 0;
+        for line in input.split("\n") {
+            let s = Scanner::new(line);
+            println!("s: {s:?}");
+            total += s.max_n_joltage(12);
+        }
 
-    println!("Total: {}", total);
-    Ok(())
+        println!("Total: {}", total);
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug)]

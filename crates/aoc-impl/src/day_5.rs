@@ -7,14 +7,19 @@
 
 use super::*;
 
-pub fn day_5() -> Result<()> {
-    let input = Inputs::read_input(5, "input")?;
+pub struct Sol;
 
-    let mut w = IngredientList::try_from(input.as_str())?;
-
-    println!("Count: {}", w.count());
-    println!("Valids: {}", w.total_fresh_possible());
-    Ok(())
+impl Solution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        let mut w = IngredientList::try_from(input)?;
+        println!("Count: {}", w.count());
+        Ok(())
+    }
+    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
+        let mut w = IngredientList::try_from(input)?;
+        println!("Valids: {}", w.total_fresh_possible());
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -233,20 +238,4 @@ impl RangeSet {
         }
         c
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // #[test]
-    // fn test_input() -> Result<()> {
-    //     let input = Inputs::read_input(5, "test_input")?;
-
-    //     let mut w = IngredientList::try_from(input.as_str())?;
-
-    //     println!("Count: {}", w.count());
-    //     println!("Valids: {}", w.total_fresh_possible());
-    //     Ok(())
-    // }
 }

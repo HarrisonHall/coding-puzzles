@@ -15,14 +15,14 @@ setup:
 #     cargo install --path ./crates/slipstream-cli
 
 # Run.
-run:
-    RUST_LOG=trace cargo run --bin aoc-2025 -- # --debug -c ./examples/config/slipstream.toml config export slipstream ./test/slipstream.export.toml
-    # RUST_LOG=trace cargo test -- --nocapture
+run year day:
+    cargo run --bin aoc-impl -- {{year}} {{day}} run
 
-# Test each day.
-test:
-    # RUST_LOG=trace cargo run --bin aoc-2025 -- # --debug -c ./examples/config/slipstream.toml config export slipstream ./test/slipstream.export.toml
-    RUST_LOG=trace cargo test -- --nocapture
+# Test.
+test year day:
+    cargo run --bin aoc-impl -- {{year}} {{day}} test
+    # RUST_LOG=trace cargo run --bin aoc-impl -- # --debug -c ./examples/config/slipstream.toml config export slipstream ./test/slipstream.export.toml
+    # RUST_LOG=trace cargo test -- --nocapture
 
 # # Build (mostly) static release for many versions of linux.
 # build-many:

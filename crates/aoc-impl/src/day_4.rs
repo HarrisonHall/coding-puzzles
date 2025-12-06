@@ -4,14 +4,19 @@
 
 use super::*;
 
-pub fn day_4() -> Result<()> {
-    let input = Inputs::read_input(4, "input")?;
+pub struct Sol;
 
-    let mut w = Warehouse::try_from(input.as_str())?;
-
-    println!("Count: {}", w.count_and_remove_all());
-    // println!("W: {:?}", w);
-    Ok(())
+impl Solution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        let mut w = Warehouse::try_from(input)?;
+        println!("Count: {}", w.count());
+        Ok(())
+    }
+    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
+        let mut w = Warehouse::try_from(input)?;
+        println!("Count: {}", w.count_and_remove_all());
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -126,20 +131,4 @@ impl TryFrom<&str> for Warehouse {
             height,
         })
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // #[test]
-    // fn test_input() -> Result<()> {
-    //     let input = Inputs::read_input(4, "test_input")?;
-
-    //     let mut w = Warehouse::try_from(input.as_str())?;
-
-    //     println!("Count: {}", w.count_and_remove_all());
-    //     println!("W: {:?}", w);
-    //     Ok(())
-    // }
 }

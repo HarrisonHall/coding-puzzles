@@ -4,24 +4,42 @@
 
 use super::*;
 
-pub fn day_1() -> Result<()> {
-    let mut zero_dial = ZeroDial::new(50);
-    let mut click_dial = ClickDial::new(50);
-    let input = Inputs::read_input(1, "input")?;
+pub struct Sol;
 
-    for line in input.split("\n") {
-        match Turn::try_from(line) {
-            Ok(turn) => {
-                zero_dial.turn(turn);
-                click_dial.turn(turn);
+impl Solution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        let mut zero_dial = ZeroDial::new(50);
+
+        for line in input.split("\n") {
+            match Turn::try_from(line) {
+                Ok(turn) => {
+                    zero_dial.turn(turn);
+                }
+                Err(e) => eprintln!("Failed: {e}"),
             }
-            Err(e) => eprintln!("Failed: {e}"),
         }
+
+        println!("Zero dial: {}", zero_dial.zeros);
+
+        Ok(())
     }
 
-    println!("Zero dial: {}", zero_dial.zeros);
-    println!("Click dial: {}", click_dial.zeros);
-    Ok(())
+    fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
+        let mut click_dial = ClickDial::new(50);
+
+        for line in input.split("\n") {
+            match Turn::try_from(line) {
+                Ok(turn) => {
+                    click_dial.turn(turn);
+                }
+                Err(e) => eprintln!("Failed: {e}"),
+            }
+        }
+
+        println!("Click dial: {}", click_dial.zeros);
+
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -135,30 +153,4 @@ impl TryFrom<&str> for Turn {
         // println!("Turn {} to {}", value, by * dir);
         Ok(Turn(by * dir))
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    // #[test]
-    // fn test_input() -> Result<()> {
-    //     let mut zero_dial = ZeroDial::new(50);
-    //     let mut click_dial = ClickDial::new(50);
-    //     let input = Inputs::read_input(1, "test_input")?;
-
-    //     for line in input.split("\n") {
-    //         match Turn::try_from(line) {
-    //             Ok(turn) => {
-    //                 zero_dial.turn(turn);
-    //                 click_dial.turn(turn);
-    //             }
-    //             Err(e) => eprintln!("Failed: {e}"),
-    //         }
-    //     }
-
-    //     println!("Zero dial: {}", zero_dial.zeros);
-    //     println!("Click dial: {}", click_dial.zeros);
-    //     Ok(())
-    // }
 }
