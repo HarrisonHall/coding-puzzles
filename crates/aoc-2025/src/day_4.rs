@@ -132,14 +132,14 @@ impl TryFrom<&str> for Warehouse {
 mod tests {
     use super::*;
 
-    #[test]
-    fn test_input() -> Result<()> {
-        let input = Inputs::read_input(4, "test_input")?;
+    // #[test]
+    // fn test_input() -> Result<()> {
+    //     let input = Inputs::read_input(4, "test_input")?;
 
-        let mut w = Warehouse::try_from(input.as_str())?;
+    //     let mut w = Warehouse::try_from(input.as_str())?;
 
-        println!("Count: {}", w.count_and_remove_all());
-        println!("W: {:?}", w);
-        Ok(())
-    }
+    //     println!("Count: {}", w.count_and_remove_all());
+    //     println!("W: {:?}", w);
+    //     Ok(())
+    // }
 }
