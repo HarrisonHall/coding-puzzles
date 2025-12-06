@@ -1,10 +1,14 @@
 //! AOC 2025.
 
+use std::collections::HashMap;
+
 #[allow(unused)]
 use anyhow::{Error, Result, bail};
 
 mod day_1;
-// mod day_2;
+mod day_2;
+mod day_3;
+mod day_4;
 
 #[derive(rust_embed::Embed)]
 #[folder = "inputs/"]
@@ -26,8 +30,10 @@ impl Inputs {
 fn main() -> Result<()> {
     println!("AOC 2025");
 
-    day_1::day_1()?;
+    // day_1::day_1()?;
     // day_2::day_2()?;
+    // day_3::day_3()?;
+    day_4::day_4()?;
 
     Ok(())
 }

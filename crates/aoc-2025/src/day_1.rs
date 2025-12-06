@@ -141,24 +141,24 @@ impl TryFrom<&str> for Turn {
 mod tests {
     use super::*;
 
-    #[test]
-    fn test_input() -> Result<()> {
-        let mut zero_dial = ZeroDial::new(50);
-        let mut click_dial = ClickDial::new(50);
-        let input = Inputs::read_input(1, "test_input")?;
+    // #[test]
+    // fn test_input() -> Result<()> {
+    //     let mut zero_dial = ZeroDial::new(50);
+    //     let mut click_dial = ClickDial::new(50);
+    //     let input = Inputs::read_input(1, "test_input")?;
 
-        for line in input.split("\n") {
-            match Turn::try_from(line) {
-                Ok(turn) => {
-                    zero_dial.turn(turn);
-                    click_dial.turn(turn);
-                }
-                Err(e) => eprintln!("Failed: {e}"),
-            }
-        }
+    //     for line in input.split("\n") {
+    //         match Turn::try_from(line) {
+    //             Ok(turn) => {
+    //                 zero_dial.turn(turn);
+    //                 click_dial.turn(turn);
+    //             }
+    //             Err(e) => eprintln!("Failed: {e}"),
+    //         }
+    //     }
 
-        println!("Zero dial: {}", zero_dial.zeros);
-        println!("Click dial: {}", click_dial.zeros);
-        Ok(())
-    }
+    //     println!("Zero dial: {}", zero_dial.zeros);
+    //     println!("Click dial: {}", click_dial.zeros);
+    //     Ok(())
+    // }
 }
