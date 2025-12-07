@@ -13,6 +13,7 @@ mod day_3;
 mod day_4;
 mod day_5;
 mod day_6;
+mod day_7;
 
 #[derive(rust_embed::Embed)]
 #[folder = "inputs/"]
@@ -27,6 +28,7 @@ fn main() -> Result<()> {
     fw.register_solution(2025, 4, day_4::Sol);
     fw.register_solution(2025, 5, day_5::Sol);
     fw.register_solution(2025, 6, day_6::Sol);
+    fw.register_solution(2025, 7, day_7::Sol);
 
     let res = fw.cli();
     if let Err(e) = res {

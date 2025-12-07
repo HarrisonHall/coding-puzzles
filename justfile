@@ -15,12 +15,12 @@ setup:
 #     cargo install --path ./crates/slipstream-cli
 
 # Run.
-run year day:
-    cargo run --bin aoc-impl -- {{year}} {{day}} run
+run year day part="1":
+    cargo run --bin aoc-impl -- {{year}} {{day}} run --part={{part}}
 
 # Test.
-test year day:
-    cargo run --bin aoc-impl -- {{year}} {{day}} test
+test year day part="1":
+    cargo run --bin aoc-impl -- {{year}} {{day}} test --part={{part}} --verbose
     # RUST_LOG=trace cargo run --bin aoc-impl -- # --debug -c ./examples/config/slipstream.toml config export slipstream ./test/slipstream.export.toml
     # RUST_LOG=trace cargo test -- --nocapture
 
