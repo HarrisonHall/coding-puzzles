@@ -21,8 +21,8 @@ run year day part="1":
 # Test.
 test year day part="1":
     cargo run --bin aoc-impl -- {{year}} {{day}} test --part={{part}} --verbose
-    # RUST_LOG=trace cargo run --bin aoc-impl -- # --debug -c ./examples/config/slipstream.toml config export slipstream ./test/slipstream.export.toml
-    # RUST_LOG=trace cargo test -- --nocapture
+    @# RUST_LOG=trace cargo run --bin aoc-impl -- # --debug -c ./examples/config/slipstream.toml config export slipstream ./test/slipstream.export.toml
+    @# RUST_LOG=trace cargo test -- --nocapture
 
 # # Build (mostly) static release for many versions of linux.
 # build-many:

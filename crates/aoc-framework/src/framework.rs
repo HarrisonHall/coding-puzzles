@@ -15,6 +15,7 @@ pub struct Framework {
 impl Framework {
     /// Create a new framework.
     pub fn new() -> Self {
+        crate::logging::init();
         Self::default()
     }
 
@@ -25,6 +26,7 @@ impl Framework {
 
     /// Register input.
     pub fn register_input(&mut self, year: u16, day: u8, input: impl Into<String>, is_test: bool) {
+        log::debug!("Registering year={year} day={day} test={is_test}");
         if !is_test {
             self.inputs.insert((year, day), input.into());
         } else {
@@ -81,7 +83,6 @@ impl Framework {
     pub fn cli(&self) -> anyhow::Result<()> {
         let cli = Cli::parse();
 
-        crate::logging::init();
         if cli.verbose {
             log::set_max_level(log::LevelFilter::Debug);
         }
