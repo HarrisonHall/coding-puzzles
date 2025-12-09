@@ -17,6 +17,24 @@ anyhow = { workspace = true }
 log = { workspace = true }
 rust-embed = { workspace = true }
 
+# nalgebra = "0.34"
+# lstsq = "0.7.0"
+
+# ndarray = "0.17"
+# ndarray-linalg = { version = "0.18", features = ["openblas-static"], default-features=false }
+# ndarray = { version = "0.17", features = ["blas", "approx", "std"], default-features = false }
+# ndarray-linalg = { version = "0.18", features = ["netlib"], default-features=false }
+# ndarray-linalg = { version = "0.18", features = ["blas"] }
+
+# ndarray = "0.14"
+# ndarray-linalg = { version = "0.13", features = [] }
+# ndarray-linalg = { version = "0.13", features = ["openblas-static"], default-features=false }
+# ndarray-linalg = { version = "0.13", features = ["openblas"] }
+
+# ndarray-linalg = { version = "0.13", features = ["openblas-static"], default-features = false }
+# ndarray-linalg = { version = "0.13", features = ["openblas-static"], default-features = false }
+# ndarray-linalg = { version = "0.13", features = ["openblas-static"] }
+
 aoc-framework = { path = "../aoc-framework" }
 
 # chrono = { workspace = true }

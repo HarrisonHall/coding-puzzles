@@ -14,11 +14,15 @@ mkShell rec {
     just
     rustup
     rustPlatform.bindgenHook
+    openssl
+    # openblas
+    # pkgsStatic.openblas
     # patchelf
     # cargo-zigbuild
   ];
   LD_LIBRARY_PATH = lib.makeLibraryPath buildInputs;
   RUSTC_VERSION = overrides.toolchain.channel;
+  PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
   # https://github.com/rust-lang/rust-bindgen#environment-variables
   shellHook = ''
     export PATH="''${CARGO_HOME:-~/.cargo}/bin":"$PATH"
