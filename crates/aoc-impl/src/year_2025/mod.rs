@@ -5,6 +5,7 @@ use super::*;
 mod day_1;
 mod day_10;
 mod day_11;
+mod day_12;
 mod day_2;
 mod day_3;
 mod day_4;
@@ -26,4 +27,5 @@ pub fn register(fw: &mut Framework) {
     fw.register_solution(2025, 9, day_9::Sol);
     fw.register_solution(2025, 10, day_10::Sol);
     fw.register_solution(2025, 11, day_11::Sol);
+    fw.register_solution(2025, 12, day_12::Sol);
 }
