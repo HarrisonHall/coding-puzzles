@@ -1,0 +1,20 @@
+[package]
+name = "puzzles-framework"
+description = "Coding puzzles (e.g., leetcode, advent-of-code) helper framework."
+version = "0.0.2"
+edition.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+repository.workspace = true
+homepage.workspace = true
+license-file.workspace = true
+readme.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+colored = { workspace = true }
+log = { workspace = true }
+rust-embed = { workspace = true }

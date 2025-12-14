@@ -1,0 +1,20 @@
+[package]
+name = "puzzles-impl"
+description = "Puzzle (e.g., from leetcode, advent-of-code) solutions implementation."
+version = "0.0.3"
+edition.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+repository.workspace = true
+homepage.workspace = true
+license-file.workspace = true
+readme.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+log = { workspace = true }
+rust-embed = { workspace = true }
+
+puzzles-framework = { path = "../puzzles-framework" }

@@ -5,12 +5,13 @@ use std::collections::{HashMap, HashSet};
 #[allow(unused)]
 use anyhow::{Error, Result, anyhow, bail};
 
-use aoc_framework::prelude::*;
+use puzzles_framework::prelude::*;
 
 mod year_2024;
 mod year_2025;
 
 #[derive(rust_embed::Embed)]
+#[allow_missing = true]
 #[folder = "inputs/"]
 pub struct Inputs;
 

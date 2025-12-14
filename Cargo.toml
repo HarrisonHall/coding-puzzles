@@ -1,7 +1,7 @@
 [workspace]
 members = [
-  "crates/aoc-framework",
-  "crates/aoc-impl",
+  "crates/puzzles-framework",
+  "crates/puzzles-impl",
 ]
 resolver = "2"
 
@@ -22,7 +22,7 @@ log = "0.4.29"
 [workspace.package]
 edition = "2024"
 authors = ["hachha <hachha@hachha.dev>"]
-keywords = ["aoc"]
+keywords = ["puzzles", "leetcode", "aoc"]
 categories = []
 repository = ""
 homepage = ""
