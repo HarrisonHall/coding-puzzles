@@ -1,4 +1,4 @@
-//! AOC 2025.
+//! Puzzle solutions.
 
 use std::collections::{HashMap, HashSet};
 
@@ -7,8 +7,8 @@ use anyhow::{Error, Result, anyhow, bail};
 
 use puzzles_framework::prelude::*;
 
-mod year_2024;
-mod year_2025;
+mod advent_of_code;
+mod leetcode;
 
 #[derive(rust_embed::Embed)]
 #[allow_missing = true]
@@ -18,8 +18,8 @@ pub struct Inputs;
 fn main() -> Result<()> {
     let mut fw = Framework::new();
     fw.register_embedded_inputs(&Inputs);
-    year_2024::register(&mut fw);
-    year_2025::register(&mut fw);
+    leetcode::register(&mut fw);
+    advent_of_code::register(&mut fw);
 
     let res = fw.cli();
     if let Err(e) = res {
