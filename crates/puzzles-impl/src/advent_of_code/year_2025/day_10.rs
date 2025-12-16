@@ -17,7 +17,7 @@ const FEWEST_MAX: u32 = 9999;
 
 pub struct Sol;
 
-impl Solution for Sol {
+impl PuzzleSolution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut b = Boxes::try_from(input)?;
         log::info!("Fewest: {}", b.total_fewest()?);

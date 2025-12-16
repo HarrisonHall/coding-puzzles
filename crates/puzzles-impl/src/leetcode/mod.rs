@@ -1,6 +1,6 @@
 //! Leetcode solutions.
 
-use super::*;
+use super::{PuzzleSolution, *};
 
 mod lc_001;
 mod lc_002;
@@ -25,10 +25,11 @@ mod lc_023;
 // mod lc_278;
 // mod lc_383;
 // mod lc_409;
+mod lc_542;
 // mod lc_543;
 // mod lc_704;
 // mod lc_733;
-// mod lc_876;
+mod lc_876;
 
 pub fn register(fw: &mut Framework) {
     fw.register_leetcode_solution(001, lc_001::Sol);
@@ -54,8 +55,9 @@ pub fn register(fw: &mut Framework) {
     // fw.register_leetcode_solution(278, lc_278::Sol);
     // fw.register_leetcode_solution(383, lc_383::Sol);
     // fw.register_leetcode_solution(409, lc_409::Sol);
+    fw.register_leetcode_solution(542, lc_542::Sol);
     // fw.register_leetcode_solution(543, lc_543::Sol);
     // fw.register_leetcode_solution(704, lc_704::Sol);
     // fw.register_leetcode_solution(733, lc_733::Sol);
-    // fw.register_leetcode_solution(876, lc_876::Sol);
+    fw.register_leetcode_solution(876, lc_876::Sol);
 }

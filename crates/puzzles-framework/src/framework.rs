@@ -3,12 +3,12 @@
 use std::collections::HashMap;
 
 use crate::cli::{Cli, Mode, Parser, PuzzleSet};
-use crate::solution::Solution;
+use crate::solution::PuzzleSolution;
 
 /// Framework for coding puzzles.
 /// If using a path as input (regular or embedded), the layout should follow:
 pub struct Framework {
-    solutions: HashMap<String, Box<dyn Solution>>,
+    solutions: HashMap<String, Box<dyn PuzzleSolution>>,
     inputs: HashMap<String, String>,
     test_inputs: HashMap<String, String>,
 }
@@ -24,13 +24,13 @@ impl Framework {
     pub fn register_solution(
         &mut self,
         name: impl Into<String>,
-        solution: impl Solution + 'static,
+        solution: impl PuzzleSolution + 'static,
     ) {
         self.solutions.insert(name.into(), Box::new(solution));
     }
 
     /// Register an aoc solution.
-    pub fn register_aoc_solution(&mut self, year: u16, day: u8, solution: impl Solution + 'static) {
+    pub fn register_aoc_solution(&mut self, year: u16, day: u8, solution: impl PuzzleSolution + 'static) {
         let mode = PuzzleSet::AdventOfCode;
         self.register_solution(format!("{mode}/{year}/{day}"), solution);
     }
@@ -39,7 +39,7 @@ impl Framework {
     pub fn register_leetcode_solution(
         &mut self,
         problem_num: u16,
-        solution: impl Solution + 'static,
+        solution: impl PuzzleSolution + 'static,
     ) {
         let mode = PuzzleSet::Leetcode;
         self.register_solution(format!("{mode}/{problem_num}"), solution);
@@ -160,7 +160,7 @@ impl Framework {
         }
     }
 
-    fn get_solution(&self, name: impl Into<String>) -> anyhow::Result<&Box<dyn Solution>> {
+    fn get_solution(&self, name: impl Into<String>) -> anyhow::Result<&Box<dyn PuzzleSolution>> {
         let name = name.into();
         if let Some(sol) = self.solutions.get(&name) {
             return Ok(sol);

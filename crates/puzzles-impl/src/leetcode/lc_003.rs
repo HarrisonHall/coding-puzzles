@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 pub struct Sol;
 
-impl Solution for Sol {
+impl PuzzleSolution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         todo!()
     }

@@ -10,7 +10,7 @@ use super::*;
 
 pub struct Sol;
 
-impl Solution for Sol {
+impl PuzzleSolution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut p = Points::try_from(input)?;
         let max = p.max_area_naive()?;

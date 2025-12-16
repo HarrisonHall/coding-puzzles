@@ -6,7 +6,7 @@ use super::*;
 
 pub struct Sol;
 
-impl Solution for Sol {
+impl PuzzleSolution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut total: u64 = 0;
         for line in input.split("\n") {

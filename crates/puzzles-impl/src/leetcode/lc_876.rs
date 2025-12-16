@@ -2,6 +2,14 @@
 
 use super::*;
 
+pub struct Sol;
+
+impl PuzzleSolution for Sol {
+    fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
+        todo!()
+    }
+}
+
 // Definition for singly-linked list.
 #[derive(PartialEq, Eq, Clone, Debug)]
 pub struct ListNode {
@@ -16,7 +24,7 @@ impl ListNode {
     }
 }
 
-impl Solution {
+impl Sol {
     pub fn middle_node(head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
         let mut head = head;
         // NOTE: Apparently not possible to do safely since we aren't using RefCells

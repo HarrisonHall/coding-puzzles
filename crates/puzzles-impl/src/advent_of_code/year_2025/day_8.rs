@@ -8,7 +8,7 @@ use super::*;
 
 pub struct Sol;
 
-impl Solution for Sol {
+impl PuzzleSolution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
         let mut p = Junctions::try_from(input)?;
         let count = p.connect_and_count(1000)?;
