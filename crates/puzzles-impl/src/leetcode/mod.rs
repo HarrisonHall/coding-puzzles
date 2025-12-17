@@ -9,6 +9,7 @@ mod lc_020;
 mod lc_021;
 mod lc_023;
 // mod lc_053;
+mod lc_057;
 // mod lc_067;
 // mod lc_070;
 // mod lc_104;
@@ -39,6 +40,7 @@ pub fn register(fw: &mut Framework) {
     fw.register_leetcode_solution(021, lc_021::Sol);
     fw.register_leetcode_solution(023, lc_023::Sol);
     // fw.register_leetcode_solution(053, lc_053::Sol);
+    fw.register_leetcode_solution(057, lc_057::Solution);
     // fw.register_leetcode_solution(067, lc_067::Sol);
     // fw.register_leetcode_solution(070, lc_070::Sol);
     // fw.register_leetcode_solution(104, lc_104::Sol);
@@ -55,7 +57,7 @@ pub fn register(fw: &mut Framework) {
     // fw.register_leetcode_solution(278, lc_278::Sol);
     // fw.register_leetcode_solution(383, lc_383::Sol);
     // fw.register_leetcode_solution(409, lc_409::Sol);
-    fw.register_leetcode_solution(542, lc_542::Sol);
+    fw.register_leetcode_solution(542, lc_542::Solution);
     // fw.register_leetcode_solution(543, lc_543::Sol);
     // fw.register_leetcode_solution(704, lc_704::Sol);
     // fw.register_leetcode_solution(733, lc_733::Sol);

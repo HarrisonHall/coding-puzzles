@@ -13,7 +13,7 @@ use std::{
 
 use super::*;
 
-const FEWEST_MAX: u32 = 9999;
+const FEWEST_MAX: u32 = u32::MAX;
 
 pub struct Sol;
 
@@ -72,7 +72,7 @@ impl Boxes {
 
             // Find the fewest.
             log::info!("Iter {i}/{}", num_boxes);
-            let fewest = b.fewest_joltage_greedy()?;
+            let fewest = b.fewest_joltage_bifurcation()?;
             log::info!("  {}", fewest);
             total += fewest;
         }
@@ -263,14 +263,29 @@ impl Box {
         // // Ok(tot)
     }
 
+    fn fewest_joltage_bifurcation(&mut self) -> Result<u32> {
+        log::debug!("Working {self:?}");
+        let worst = self.joltage_req.reqs.iter().fold(0u32, |tot, n| tot + n);
+        let mut best = worst;
+        let mut state = self.joltage_req.clone();
+        state.empty();
+        let mut exact_cache = HashMap::new();
+        let fewest = self.fewest_joltage_greedy_bifurcated(&mut state, &mut exact_cache)?;
+        if fewest == worst {
+            log::error!("Best is worst: {worst}");
+        }
+        Ok(fewest)
+    }
+
     fn fewest_joltage_greedy(&mut self) -> Result<u32> {
+        log::debug!("Working {self:?}");
         let worst = self.joltage_req.reqs.iter().fold(0u32, |tot, n| tot + n);
         let mut best = worst;
         let mut state = self.joltage_req.clone();
         state.empty();
         let mut exact_cache = HashMap::new();
         // let mut best_cache = HashMap::new();
-        self.fewest_joltage_greedy_rec3(
+        self.fewest_joltage_greedy_rec5(
             &mut state,
             0,
             &mut best,
@@ -640,6 +655,209 @@ impl Box {
 
         Ok(least_remaining_presses + presses_for_least)
     }
+
+    fn fewest_joltage_greedy_rec4(
+        &mut self,
+        state: &mut JoltageRequirement,
+        presses: u32,
+        best: &mut u32,
+        // Cache for (button id + state) to best number of presses so.
+        exact_cache: &mut HashMap<u64, u32>,
+        // exact_cache: &mut HashMap<(u32, u32), u32>,
+    ) -> Result<u32> {
+        // Base-case: we've hit the target.
+        if *state == self.joltage_req {
+            *best = (*best).min(presses);
+            return Ok(presses);
+        }
+
+        // No buttons left: we've failed.
+        if self.buttons.len() == 0 {
+            return Ok(FEWEST_MAX);
+        }
+
+        if presses >= *best {
+            return Ok(FEWEST_MAX);
+        }
+
+        // let button_id = self.buttons.len() as u32;
+        // let mut hasher = std::hash::DefaultHasher::new();
+        // (&state, button_id).hash(&mut hasher);
+        // let hash_id = hasher.finish();
+
+        // if let Some(count) = exact_cache.get(&hash_id) {
+        //     return Ok(*count);
+        // }
+
+        let mut least_presses = FEWEST_MAX;
+        let mut least_count = 0u32;
+
+        // Pop button. We won't retry it recursively.
+        let button = self.buttons.remove(0);
+        // log::info!("Trying {button:?}");
+
+        let mut possible_presses = HashSet::new();
+        possible_presses.insert(0);
+        possible_presses.insert(self.joltage_req.max_pressable(state, &button));
+        for i in 0..self.buttons.len() {
+            let mp = self.joltage_req.max_pressable(state, &self.buttons[i]);
+            possible_presses.insert(mp);
+        }
+
+        let ppc = possible_presses.clone();
+        for pp in ppc.iter() {
+            for pp2 in ppc.iter() {
+                possible_presses.insert(pp.abs_diff(*pp2));
+            }
+        }
+
+        for s in state.reqs.iter() {
+            for s2 in state.reqs.iter() {
+                possible_presses.insert(s.abs_diff(*s2));
+            }
+        }
+
+        for max_pressable in possible_presses.iter() {
+            let n = *max_pressable;
+
+            state.press_n(&button, n);
+            let new_fewest =
+                self.fewest_joltage_greedy_rec4(state, presses + n, best, exact_cache)?;
+            state.unpress_n(&button, n);
+
+            // Update least_presses.
+            least_presses = new_fewest.min(least_presses);
+        }
+
+        // Add button back to support recursion.
+        self.buttons.insert(0, button);
+
+        // Update cache.
+        // exact_cache.insert(hash_id, least_presses);
+
+        Ok(least_presses)
+    }
+
+    fn fewest_joltage_greedy_rec5(
+        &mut self,
+        state: &mut JoltageRequirement,
+        presses: u32,
+        best: &mut u32,
+        // Cache for (button id + state) to best number of presses so.
+        exact_cache: &mut HashMap<u64, u32>,
+        // exact_cache: &mut HashMap<(u32, u32), u32>,
+    ) -> Result<u32> {
+        // Base-case: we've hit the target.
+        if *state == self.joltage_req {
+            *best = (*best).min(presses);
+            return Ok(presses);
+        }
+
+        if presses >= *best {
+            return Ok(FEWEST_MAX);
+        }
+
+        // If not possible, stop.
+        if !self.joltage_req.still_possible_for_other(state) {
+            return Ok(FEWEST_MAX);
+        }
+
+        let mut hasher = std::hash::DefaultHasher::new();
+        (&state,).hash(&mut hasher);
+        let hash_id = hasher.finish();
+
+        // Check cache.
+        if let Some(cached) = exact_cache.get(&hash_id) {
+            return Ok(presses + *cached);
+        }
+
+        let max_idx = self.joltage_req.max_idx_remaining(state);
+        let mut buttons = Vec::new();
+        for button in self.buttons.iter() {
+            if button.affects_slot(max_idx) {
+                buttons.push(button.clone());
+            }
+        }
+        buttons.sort_by(|a, b| b.num_slots().cmp(&a.num_slots()));
+
+        let mut fewest = FEWEST_MAX;
+        let mut fewest_presses = 0usize;
+        for button in buttons.iter() {
+            let n = 1;
+            state.press_n(&button, n);
+            let new_fewest =
+                self.fewest_joltage_greedy_rec5(state, presses + n, best, exact_cache)?;
+            state.unpress_n(&button, n);
+
+            fewest = fewest.min(new_fewest);
+            fewest_presses = fewest_presses.max(button.num_slots());
+            if fewest != FEWEST_MAX {
+                if button.num_slots() < fewest_presses {
+                    break;
+                }
+            }
+        }
+
+        if fewest < presses {
+            bail!("WTF: {fewest} {presses}");
+        }
+
+        if fewest != FEWEST_MAX {
+            exact_cache.insert(hash_id, fewest - presses);
+        } else {
+            exact_cache.insert(hash_id, FEWEST_MAX);
+        }
+        Ok(fewest)
+    }
+
+    fn fewest_joltage_greedy_bifurcated(
+        &self,
+        state: &mut JoltageRequirement,
+        // Cache for (state) to best number of presses so.
+        exact_cache: &mut HashMap<u64, u32>,
+    ) -> Result<u32> {
+        // Base-case: we've hit the target.
+        if *state == self.joltage_req {
+            return Ok(0);
+        }
+
+        // If not possible, stop.
+        if !self.joltage_req.still_possible_for_other(state) {
+            return Ok(FEWEST_MAX);
+        }
+
+        let mut hasher = std::hash::DefaultHasher::new();
+        (&state,).hash(&mut hasher);
+        let hash_id = hasher.finish();
+
+        // Check cache.
+        if let Some(cached) = exact_cache.get(&hash_id) {
+            return Ok(*cached);
+        }
+
+        // Bifurcate: If all even, 2 times the lower solution.
+        if state.all_even(&self.joltage_req) {
+            let mut state = state.clone();
+            state.halve(&self.joltage_req);
+            let fewest = self.fewest_joltage_greedy_bifurcated(&mut state, exact_cache)?;
+            exact_cache.insert(hash_id, fewest.saturating_add(2));
+            // state.double(&self.joltage_req);
+            return Ok(fewest.saturating_mul(2));
+        }
+
+        let mut fewest = FEWEST_MAX;
+        for button in self.buttons.iter() {
+            let n = 1;
+            state.press_n(&button, n);
+            let new_fewest = self.fewest_joltage_greedy_bifurcated(state, exact_cache)?;
+            state.unpress_n(&button, n);
+
+            fewest = fewest.min(new_fewest);
+        }
+
+        exact_cache.insert(hash_id, fewest.saturating_add(1));
+        Ok(fewest.saturating_add(1))
+    }
 }
 
 impl TryFrom<&str> for Box {
@@ -757,6 +975,13 @@ impl Button {
             true => 1,
             false => 0,
         })
+    }
+
+    fn affects_slot(&self, idx: usize) -> bool {
+        if idx >= self.effects.0.len() {
+            return false;
+        }
+        self.effects.0[idx]
     }
 }
 
@@ -917,6 +1142,33 @@ impl JoltageRequirement {
             }
         }
         false
+    }
+
+    fn max_idx_remaining(&self, state: &Self) -> usize {
+        let mut max = (0usize, 0u32);
+        for (i, x) in self.reqs.iter().enumerate() {
+            if (*x).abs_diff(state.reqs[i]) > max.1 {
+                max = (i, *x);
+            }
+        }
+        max.0
+    }
+
+    fn all_even(&self, reqs: &Self) -> bool {
+        for (state, req) in self.reqs.iter().zip(reqs.reqs.iter()) {
+            let diff = *req - *state;
+            if diff % 2 == 1 {
+                return false;
+            }
+        }
+        true
+    }
+
+    fn halve(&mut self, reqs: &Self) {
+        for (state, req) in self.reqs.iter_mut().zip(reqs.reqs.iter()) {
+            let diff = *req - *state;
+            *state += diff / 2;
+        }
     }
 }
 
