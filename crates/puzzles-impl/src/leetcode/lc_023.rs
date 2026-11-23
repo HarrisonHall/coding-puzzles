@@ -1,5 +1,7 @@
 //! 23. Merge K Sorted Lists
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Sol;

@@ -1,5 +1,7 @@
 //! 3. Longest Substring Without Repeating Characters
 
+#![allow(unused)]
+
 use super::*;
 
 use std::collections::HashMap;

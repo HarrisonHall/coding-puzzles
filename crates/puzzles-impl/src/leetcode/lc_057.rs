@@ -1,5 +1,7 @@
 //! 67. Add Binary
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Solution;

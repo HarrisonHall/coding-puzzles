@@ -1,5 +1,7 @@
 //! 542. 01 Matrix
 
+#![allow(unused)]
+
 use super::*;
 
 const MAX_DISTANCE: i32 = i32::MAX;

@@ -1,5 +1,7 @@
 //! 1. Two Sum
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Sol;

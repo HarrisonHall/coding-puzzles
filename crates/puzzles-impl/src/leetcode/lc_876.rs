@@ -1,5 +1,7 @@
 //! 876. Middle of the Linked List
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Sol;

@@ -1,5 +1,7 @@
 //! 21. Merge Two Sorted Lists
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Sol;

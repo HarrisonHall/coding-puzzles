@@ -1,5 +1,7 @@
 //! 2. Add Two Numbers
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Sol;

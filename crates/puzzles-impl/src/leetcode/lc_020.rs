@@ -1,5 +1,7 @@
 //! 20. Valid Parentheses
 
+#![allow(unused)]
+
 use super::*;
 
 use std::collections::VecDeque;
