@@ -1,4 +1,4 @@
-//! Day 3.
+//! Day 4.
 
 #![allow(unused)]
 
@@ -8,186 +8,144 @@ pub struct Sol;
 
 impl PuzzleSolution for Sol {
     fn solution_part1(&self, input: &str) -> anyhow::Result<()> {
-        let mut map = Map::default();
+        let mut total: usize = 0;
 
-        for (row, line) in input.split("\n").enumerate() {
-            for (col, c) in line.chars().enumerate() {
-                if let Ok(Plot::Tree) = Plot::from_char(c) {
-                    map.insert_plot(row, col);
-                }
+        for (i, instruction) in input.split("\n").enumerate() {
+            if instruction.trim().len() == 0 {
+                continue;
             }
+
+            let code = Code::from_str(instruction)?;
+            let shortest = code.shortest()?;
+            log::debug!("Code {i} shortest={shortest}");
+            total += shortest;
         }
 
-        log::debug!("Map: {:?}", map);
-        log::info!("Total: {}", map.total_squares_strict()?);
+        log::info!("Total: {}", total);
 
         Ok(())
     }
 
     fn solution_part2(&self, input: &str) -> anyhow::Result<()> {
-        let mut map = Map::default();
+        let mut total: usize = 0;
 
-        for (row, line) in input.split("\n").enumerate() {
-            for (col, c) in line.chars().enumerate() {
-                if let Ok(Plot::Tree) = Plot::from_char(c) {
-                    map.insert_plot(row, col);
-                }
+        let input = input.replace("\n", "");
+
+        for (i, instruction) in input.split("\n").enumerate() {
+            if instruction.trim().len() == 0 {
+                continue;
             }
+
+            let code = Code::from_str(instruction)?;
+            let shortest = code.shortest()?;
+            log::debug!("Code {i} shortest={shortest}");
+            total += shortest;
         }
 
-        log::debug!("Map: {:?}", map);
-        log::info!("Total: {}", map.total_squares_rotated()?);
+        log::info!("Total: {}", total);
 
         Ok(())
     }
 }
 
 #[derive(Default, Debug)]
-struct Map {
-    row_cols: HashMap<usize, HashSet<usize>>,
-    col_rows: HashMap<usize, HashSet<usize>>,
-}
+struct Code(Vec<Instruction>);
 
-impl Map {
-    pub fn insert_plot(&mut self, row: usize, col: usize) {
-        if let Some(cols) = self.row_cols.get_mut(&row) {
-            cols.insert(col);
-        } else {
-            let mut map = HashSet::new();
-            map.insert(col);
-            self.row_cols.insert(row, map);
+impl Code {
+    pub fn from_str(instructions: &str) -> Result<Self> {
+        let mut total = Vec::new();
+
+        for c in instructions.chars() {
+            total.push(Instruction::from_char(c)?);
         }
-        if let Some(rows) = self.col_rows.get_mut(&col) {
-            rows.insert(row);
-        } else {
-            let mut map = HashSet::new();
-            map.insert(row);
-            self.col_rows.insert(col, map);
-        }
+
+        Ok(Self(total))
     }
 
-    pub fn has_plot(&self, row: usize, col: usize) -> Result<bool> {
-        let rc_exists = match self.row_cols.get(&row) {
-            Some(rs) => rs.contains(&col),
-            None => false,
-        };
-        let cr_exists = match self.col_rows.get(&col) {
-            Some(cs) => cs.contains(&row),
-            None => false,
-        };
+    // pub fn matches(a: &[Instruction], b: &[Instruction]) -> Result<bool> {
+    //     if a.len() != b.len() {
+    //         return Ok(false);
+    //     }
 
-        if cr_exists == rc_exists {
-            Ok(rc_exists)
-        } else {
-            bail!("Invalid result {} != {}", cr_exists, rc_exists);
-        }
-    }
+    //     Ok(a.iter().zip(b.iter()).all(|(a, b)| *a == *b))
+    // }
 
-    pub fn count_squares_strict(&self, row: usize, col: usize) -> Result<usize> {
-        match (self.row_cols.get(&row), self.col_rows.get(&col)) {
-            (Some(cols), Some(rows)) => {
-                let mut total = 0usize;
-                for other_col in cols.iter().filter(|o| **o > col) {
-                    for other_row in rows.iter().filter(|o| **o > row) {
-                        let is_square = (other_col - col) == (other_row - row);
-                        if is_square && self.has_plot(*other_row, *other_col)? {
-                            total += 1;
-                        }
-                    }
-                }
-                log::debug!("Total straight from {row}x{col}={total}");
-                Ok(total)
+    pub fn matches_narrowing(a: &mut [Instruction], b: &[Instruction]) -> Result<bool> {
+        log::debug!("a {a:?} b {b:?}");
+        for i in 0..a.len() {
+            if i >= b.len() {
+                return Ok(true);
             }
-            // (None, None) => Ok(0),
-            (None, None) => bail!("Called on invalid value! {} {}", row, col),
-            _ => bail!("Value has rows but not cols! {} {}", row, col),
+            if a[i] == b[i] {
+                continue;
+            }
+            if b[i] == Instruction::Unknown {
+                continue;
+            }
+            if a[i] == Instruction::Unknown {
+                a[i] = b[i];
+                continue;
+            }
+
+            return Ok(false);
         }
+
+        Ok(true)
     }
 
-    pub fn total_squares_strict(&self) -> Result<usize> {
-        let mut total = 0usize;
-        for row in self.row_cols.keys() {
-            for col in self.col_rows.keys() {
-                if self.has_plot(*row, *col)? {
-                    total += self.count_squares_strict(*row, *col)?;
-                }
-            }
-        }
+    pub fn slice(&self, start: usize, len: usize) -> Result<Self> {
+        let vals = &self.0[start..(start + len).min(self.0.len())];
+        // if vals.len() != len {
+        //     bail!("Invalid len");
+        // }
 
-        Ok(total)
+        Ok(Self(vals.iter().map(|v| *v).collect()))
     }
 
-    pub fn count_squares_rotated_only(&self, row: usize, col: usize) -> Result<usize> {
-        let mut total = 0usize;
-        for other_row in self.row_cols.keys() {
-            for other_col in self.col_rows.keys() {
-                // Skip empty.
-                if !self.has_plot(*other_row, *other_col)? {
-                    continue;
+    pub fn shortest(&self) -> Result<usize> {
+        let mut len = 0;
+        'main_loop: while len <= self.0.len() {
+            len += 1;
+
+            let mut offset = 0;
+            let mut start = Self(vec![Instruction::Unknown; len]);
+
+            while offset < self.0.len() {
+                if !Self::matches_narrowing(&mut start.0, &self.slice(offset, len)?.0)? {
+                    continue 'main_loop;
                 }
 
-                // Ensure next piece is to the right and down.
-                if *other_col <= col || *other_row <= row {
-                    continue;
-                }
-
-                let row_diff = (*other_row as isize) - (row as isize);
-                let col_diff = (*other_col) as isize - (col as isize);
-
-                let p3_row = row as isize - col_diff;
-                let p3_col = col as isize + row_diff;
-
-                let p4_row = p3_row + row_diff;
-                let p4_col = p3_col + col_diff;
-
-                if p3_row < 0 || p3_col < 0 || p4_row < 0 || p4_col < 0 {
-                    continue;
-                }
-
-                // if (p3_row <= row as isize && p3_col <= col as isize)
-                //     || (p4_row <= row as isize && p4_col <= col as isize)
-                // {
-                //     continue;
-                // }
-
-                if self.has_plot(p3_row as usize, p3_col as usize)?
-                    && self.has_plot(p4_row as usize, p4_col as usize)?
-                {
-                    total += 1;
-                }
+                offset += len;
             }
+
+            return Ok(len);
         }
 
-        log::debug!("Total rotated from {row}x{col}={total}");
-        Ok(total)
-    }
-
-    pub fn total_squares_rotated(&self) -> Result<usize> {
-        let mut total = 0usize;
-        for row in self.row_cols.keys() {
-            for col in self.col_rows.keys() {
-                if self.has_plot(*row, *col)? {
-                    total += self.count_squares_rotated_only(*row, *col)?
-                        + self.count_squares_strict(*row, *col)?;
-                }
-            }
-        }
-
-        Ok(total)
+        Ok(self.0.len())
     }
 }
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Plot {
-    Ground,
-    Tree,
+enum Instruction {
+    Unknown,
+    R,
+    O,
+    Y,
+    G,
+    B,
+    V,
 }
 
-impl Plot {
+impl Instruction {
     fn from_char(value: char) -> Result<Self> {
         match value {
-            '.' => Ok(Self::Ground),
-            '#' => Ok(Self::Tree),
+            'r' => Ok(Self::R),
+            'o' => Ok(Self::O),
+            'y' => Ok(Self::Y),
+            'g' => Ok(Self::G),
+            'b' => Ok(Self::B),
+            'v' => Ok(Self::V),
+            '?' => Ok(Self::Unknown),
             _ => bail!("Invalid value: '{value:?}'"),
         }
     }
