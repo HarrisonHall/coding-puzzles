@@ -2,16 +2,17 @@
 
 use super::*;
 
-mod day_1;
-mod day_2;
-mod day_3;
-mod day_4;
-mod day_5;
+mod day_01;
+mod day_02;
+mod day_03;
+mod day_04;
+mod day_05;
+mod day_06;
 
 pub fn register(fw: &mut Framework) {
-    fw.register_aoc_solution(2026, 1, day_1::Sol);
-    fw.register_aoc_solution(2026, 2, day_2::Sol);
-    fw.register_aoc_solution(2026, 3, day_3::Sol);
-    fw.register_aoc_solution(2026, 4, day_4::Sol);
-    fw.register_aoc_solution(2026, 5, day_5::Sol);
+    fw.register_aoc_solution(2026, 1, day_01::Sol);
+    fw.register_aoc_solution(2026, 2, day_02::Sol);
+    fw.register_aoc_solution(2026, 3, day_03::Sol);
+    fw.register_aoc_solution(2026, 4, day_04::Sol);
+    fw.register_aoc_solution(2026, 6, day_06::Sol);
 }
