@@ -8,6 +8,7 @@ mod day_03;
 mod day_04;
 mod day_05;
 mod day_06;
+mod day_07;
 
 pub fn register(fw: &mut Framework) {
     fw.register_aoc_solution(2026, 1, day_01::Sol);
@@ -15,4 +16,5 @@ pub fn register(fw: &mut Framework) {
     fw.register_aoc_solution(2026, 3, day_03::Sol);
     fw.register_aoc_solution(2026, 4, day_04::Sol);
     fw.register_aoc_solution(2026, 6, day_06::Sol);
+    fw.register_aoc_solution(2026, 7, day_07::Sol);
 }

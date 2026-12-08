@@ -1,9 +1,11 @@
 //! Puzzle solutions.
 
-use std::collections::{HashMap, HashSet};
+#[allow(unused)]
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 #[allow(unused)]
 use anyhow::{Error, Result, anyhow, bail};
+use regex::Regex;
 
 use puzzles_framework::prelude::*;
 
@@ -15,7 +17,9 @@ mod leetcode;
 #[folder = "inputs/"]
 pub struct Inputs;
 
-fn main() -> Result<()> {
+fn main() -> color_eyre::eyre::Result<()> {
+    color_eyre::install()?;
+
     let mut fw = Framework::new();
     fw.register_embedded_inputs(&Inputs);
     leetcode::register(&mut fw);
