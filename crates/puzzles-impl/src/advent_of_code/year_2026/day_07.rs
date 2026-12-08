@@ -1,5 +1,7 @@
 //! Day 7.
 
+#![allow(unused)]
+
 use super::*;
 
 pub struct Sol;
@@ -96,6 +98,12 @@ impl Map {
             set.insert(a.to_string());
             self.aliases.insert(b.to_string(), set);
         }
+        if let Some(p) = self.map.get(a).cloned() {
+            self.map.insert(b.to_string(), p);
+        }
+        if let Some(p) = self.map.get(b).cloned() {
+            self.map.insert(a.to_string(), p);
+        }
     }
 
     fn from_input(input: &str) -> Result<Self> {
@@ -129,6 +137,10 @@ impl Map {
                         (false, true, true) => self.add_alias(b1, b2),
                         (true, true, false) => self.add_alias(c1, c2),
                         _ => {}
+                    }
+                    match (self.alias_matches(b1, c2), self.alias_matches(b2, c1)) {
+                        (true, true) => self.add_alias(a1, a2),
+                        (_, _) => {}
                     }
                 }
             }
