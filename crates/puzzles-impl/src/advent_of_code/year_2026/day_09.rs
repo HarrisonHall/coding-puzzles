@@ -30,7 +30,9 @@ impl PuzzleSolution for Sol {
 
 #[derive(Debug, Default, Clone)]
 struct Board {
-    traces: BTreeMap<Position, Trace>,
+    // traces: BTreeMap<Position, Trace>,
+    traces: HashMap<Position, Trace>,
+    visits: BTreeMap<Position, bool>,
     width: i32,
     height: i32,
 }
@@ -63,6 +65,7 @@ impl Board {
         Ok(board)
     }
 
+    #[allow(unused)]
     fn size(&self) -> usize {
         ((self.width - 1) * (self.height - 1)) as usize
     }
@@ -204,6 +207,7 @@ impl Board {
         Ok(())
     }
 
+    #[allow(unused)]
     fn guess(&mut self) -> Result<()> {
         let traces = self.traces.clone();
         for (pos, trace) in traces.iter() {
@@ -348,6 +352,7 @@ impl Board {
         true
     }
 
+    #[allow(unused)]
     fn guess_v2(&mut self) -> Result<()> {
         let goal_visits: usize = self.traces.iter().fold(0, |acc, (_pos, t)| {
             acc + if *t != Trace::Obstruction { 1 } else { 0 }
@@ -368,7 +373,16 @@ impl Board {
             }
         }
 
-        self.guess_v2_inner(start_pos, start_pos, goal_visits, 1, Position::new(0, 0))
+        log::info!("Starting guess_v2 @ {start_pos:?}");
+
+        self.guess_v2_inner(
+            start_pos,
+            start_pos,
+            goal_visits,
+            1,
+            Position::new(0, 0),
+            true,
+        )
     }
 
     fn guess_v2_inner(
@@ -378,12 +392,23 @@ impl Board {
         max_depth: usize,
         depth: usize,
         last_dir: Position,
+        check_visits: bool,
     ) -> Result<()> {
+        log::info!("Depth {depth}/{max_depth}");
         if cursor == start && depth > 1 {
             if depth < max_depth {
+                log::error!("depth loop");
                 bail!("Valid but loops");
             }
+            log::info!("Complete!");
             return Ok(());
+        }
+
+        if check_visits {
+            if let Some(true) = self.visits.get(&cursor) {
+                log::error!("visits loop\n{}", self.print()?);
+                bail!("Valid but loops (visits)");
+            }
         }
 
         let trace = self.get_trace(cursor);
@@ -392,29 +417,35 @@ impl Board {
         }
         let trace = trace.unwrap();
 
+        self.visits.insert(cursor, true);
+
         if trace == Trace::Unknown {
             for option in Trace::options() {
+                self.visits.insert(cursor, true);
                 self.traces.insert(cursor, *option);
                 if self.is_okay(cursor) {
                     if self
-                        .guess_v2_inner(start, cursor, max_depth, depth, last_dir)
+                        .guess_v2_inner(start, cursor, max_depth, depth, last_dir, false)
                         .is_ok()
                     {
                         return Ok(());
                     }
                 }
-                self.traces.insert(cursor, Trace::Unknown);
             }
+            log::error!("NONE");
+            self.visits.insert(cursor, false);
+            self.traces.insert(cursor, Trace::Unknown);
             bail!("No possible options");
         }
 
-        if trace.points_right().unwrap() && last_dir.x != -1 {
+        let res = if trace.points_right().unwrap() && last_dir.x != -1 {
             self.guess_v2_inner(
                 start,
                 Position::new(cursor.x + 1, cursor.y),
                 max_depth,
                 depth + 1,
                 Position::new(1, 0),
+                true,
             )
         } else if trace.points_down().unwrap() && last_dir.y != -1 {
             self.guess_v2_inner(
@@ -423,6 +454,7 @@ impl Board {
                 max_depth,
                 depth + 1,
                 Position::new(0, 1),
+                true,
             )
         } else if trace.points_left().unwrap() && last_dir.x != 1 {
             self.guess_v2_inner(
@@ -431,6 +463,7 @@ impl Board {
                 max_depth,
                 depth + 1,
                 Position::new(-1, 0),
+                true,
             )
         } else if trace.points_up().unwrap() && last_dir.y != 1 {
             self.guess_v2_inner(
@@ -439,13 +472,20 @@ impl Board {
                 max_depth,
                 depth + 1,
                 Position::new(0, -1),
+                true,
             )
         } else {
+            self.visits.insert(cursor, false);
+            log::error!("INVALID TRACE");
             bail!("Invalid trace!");
-            // start_pos.x += 1;
-            // cursor_pos.x += 1;
-            // continue;
+        };
+
+        if res.is_err() {
+            log::error!("NO OPTIONS");
+            self.visits.insert(cursor, false);
         }
+
+        res
     }
 
     fn cost(&self) -> Result<usize> {
