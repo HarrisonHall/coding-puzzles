@@ -20,7 +20,8 @@ impl PuzzleSolution for Sol {
         log::info!("{}", board.print()?);
         board.reduce()?;
         log::info!("{}", board.print()?);
-        board.guess()?;
+        // board.guess()?;
+        board.guess_v2()?;
         log::info!("{}", board.print()?);
         log::info!("Cost: {}", board.cost()?);
         Ok(())
@@ -345,6 +346,106 @@ impl Board {
         }
 
         true
+    }
+
+    fn guess_v2(&mut self) -> Result<()> {
+        let goal_visits: usize = self.traces.iter().fold(0, |acc, (_pos, t)| {
+            acc + if *t != Trace::Obstruction { 1 } else { 0 }
+        });
+
+        let mut start_pos = Position::new(1, 1);
+        loop {
+            match self.get_trace(start_pos).unwrap() {
+                Trace::Obstruction => {
+                    start_pos.x += 1;
+                }
+                Trace::Unknown => {
+                    start_pos.x += 1;
+                }
+                _ => {
+                    break;
+                }
+            }
+        }
+
+        self.guess_v2_inner(start_pos, start_pos, goal_visits, 1, Position::new(0, 0))
+    }
+
+    fn guess_v2_inner(
+        &mut self,
+        start: Position,
+        cursor: Position,
+        max_depth: usize,
+        depth: usize,
+        last_dir: Position,
+    ) -> Result<()> {
+        if cursor == start && depth > 1 {
+            if depth < max_depth {
+                bail!("Valid but loops");
+            }
+            return Ok(());
+        }
+
+        let trace = self.get_trace(cursor);
+        if trace.is_none() {
+            bail!("Invalid position!");
+        }
+        let trace = trace.unwrap();
+
+        if trace == Trace::Unknown {
+            for option in Trace::options() {
+                self.traces.insert(cursor, *option);
+                if self.is_okay(cursor) {
+                    if self
+                        .guess_v2_inner(start, cursor, max_depth, depth, last_dir)
+                        .is_ok()
+                    {
+                        return Ok(());
+                    }
+                }
+                self.traces.insert(cursor, Trace::Unknown);
+            }
+            bail!("No possible options");
+        }
+
+        if trace.points_right().unwrap() && last_dir.x != -1 {
+            self.guess_v2_inner(
+                start,
+                Position::new(cursor.x + 1, cursor.y),
+                max_depth,
+                depth + 1,
+                Position::new(1, 0),
+            )
+        } else if trace.points_down().unwrap() && last_dir.y != -1 {
+            self.guess_v2_inner(
+                start,
+                Position::new(cursor.x, cursor.y + 1),
+                max_depth,
+                depth + 1,
+                Position::new(0, 1),
+            )
+        } else if trace.points_left().unwrap() && last_dir.x != 1 {
+            self.guess_v2_inner(
+                start,
+                Position::new(cursor.x - 1, cursor.y),
+                max_depth,
+                depth + 1,
+                Position::new(-1, 0),
+            )
+        } else if trace.points_up().unwrap() && last_dir.y != 1 {
+            self.guess_v2_inner(
+                start,
+                Position::new(cursor.x, cursor.y - 1),
+                max_depth,
+                depth + 1,
+                Position::new(0, -1),
+            )
+        } else {
+            bail!("Invalid trace!");
+            // start_pos.x += 1;
+            // cursor_pos.x += 1;
+            // continue;
+        }
     }
 
     fn cost(&self) -> Result<usize> {
