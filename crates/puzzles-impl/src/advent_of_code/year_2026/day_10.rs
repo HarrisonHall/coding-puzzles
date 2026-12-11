@@ -162,6 +162,101 @@ impl Region {
         bail!("Too many solutions!")
     }
 
+    fn solution_p2(&self) -> Result<usize> {
+        let mut all_dists = HashMap::new();
+        {
+            let mut solutions = HashMap::new();
+            let robots = self.robots();
+            let shelters = self.shelters();
+            'robot_loop: for robot in &robots {
+                'shelter_loop: for shelter in &shelters {
+                    let mut q = Vec::new();
+                    let mut dist = HashMap::<Position, usize>::new();
+                    // let mut prev = HashMap::<Position, usize>::new();
+
+                    for j in 0..self.rows {
+                        for i in 0..self.cols {
+                            let pos = Position::new(i as i32, j as i32);
+                            let tile = self.tiles.get(&pos).unwrap().clone();
+                            match tile {
+                                Tile::Crystal => {}
+                                _ => {
+                                    dist.insert(pos, usize::MAX);
+                                    // prev.insert(pos, usize::MAX);
+                                    q.push(pos);
+                                }
+                            }
+                        }
+                    }
+                    dist.insert(*robot, 0);
+
+                    while q.len() > 0 {
+                        let mut min_idx = None;
+                        let mut min_val = usize::MAX;
+                        for (i, o) in q.iter().enumerate() {
+                            if let Some(d) = dist.get(o) {
+                                if *d < min_val {
+                                    min_idx = Some(i);
+                                    min_val = *d;
+                                }
+                            } else {
+                                bail!("Invalid idx");
+                            }
+                        }
+                        let u: Position = match min_idx {
+                            Some(idx) => *q.get(idx).unwrap(),
+                            None => {
+                                // log::error!("No min");
+                                continue 'shelter_loop;
+                            }
+                        };
+                        q.remove(min_idx.unwrap());
+
+                        if u == *shelter {
+                            log::info!("MIN: {min_val}");
+                            solutions.insert((*robot, *shelter), min_val);
+                            all_dists.insert((*robot, *shelter), dist);
+                            continue 'robot_loop;
+                        }
+
+                        for i in [-1, 1] {
+                            let neighbor_pos = Position::new(u.x + i, u.y + 0);
+                            if let Some(neighbor) = self.tiles.get(&neighbor_pos) {
+                                if *neighbor == Tile::Crystal {
+                                    continue;
+                                }
+
+                                let alt = min_val + 1;
+                                // log::info!("ALT {alt}");
+                                if alt < *dist.get(&neighbor_pos).unwrap() {
+                                    dist.insert(neighbor_pos, alt);
+                                    // prev.insert(neighbor_pos, min_val);
+                                }
+                            }
+                        }
+                        for j in [-1, 1] {
+                            let neighbor_pos = Position::new(u.x + 0, u.y + j);
+                            if let Some(neighbor) = self.tiles.get(&neighbor_pos) {
+                                if *neighbor == Tile::Crystal {
+                                    continue;
+                                }
+
+                                let alt = min_val + 1;
+                                log::info!("ALT {alt}");
+                                if alt < *dist.get(&neighbor_pos).unwrap() {
+                                    dist.insert(neighbor_pos, alt);
+                                    // prev.insert(neighbor_pos, min_val);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        todo!()
+    }
+
     fn robots(&self) -> Vec<Position> {
         let mut total = Vec::new();
         for j in 0..self.rows {

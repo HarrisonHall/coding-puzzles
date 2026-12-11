@@ -277,6 +277,33 @@ impl Board {
         }
     }
 
+    fn neighbors_okay(&self, pos: Position) -> bool {
+        for i in [-1, 1] {
+            let npos = Position::new(pos.x + i, pos.y);
+            if let Some(trace) = self.get_trace(npos) {
+                if trace == Trace::Unknown || trace == Trace::Obstruction {
+                    continue;
+                }
+                if !self.is_okay(npos) {
+                    return false;
+                }
+            }
+        }
+        for j in [-1, 1] {
+            let npos = Position::new(pos.x, pos.y + j);
+            if let Some(trace) = self.get_trace(npos) {
+                if trace == Trace::Unknown || trace == Trace::Obstruction {
+                    continue;
+                }
+                if !self.is_okay(npos) {
+                    return false;
+                }
+            }
+        }
+
+        true
+    }
+
     fn is_okay(&self, pos: Position) -> bool {
         let has_left = match self.get_trace(Position::new(pos.x - 1, pos.y)) {
             Some(trace) => trace.points_right(),
@@ -397,7 +424,7 @@ impl Board {
         log::info!("Depth {depth}/{max_depth}");
         if cursor == start && depth > 1 {
             if depth < max_depth {
-                log::error!("depth loop");
+                // log::error!("depth loop");
                 bail!("Valid but loops");
             }
             log::info!("Complete!");
@@ -406,7 +433,7 @@ impl Board {
 
         if check_visits {
             if let Some(true) = self.visits.get(&cursor) {
-                log::error!("visits loop\n{}", self.print()?);
+                // log::error!("visits loop\n{}", self.print()?);
                 bail!("Valid but loops (visits)");
             }
         }
@@ -423,7 +450,7 @@ impl Board {
             for option in Trace::options() {
                 self.visits.insert(cursor, true);
                 self.traces.insert(cursor, *option);
-                if self.is_okay(cursor) {
+                if self.is_okay(cursor) && self.neighbors_okay(cursor) {
                     if self
                         .guess_v2_inner(start, cursor, max_depth, depth, last_dir, false)
                         .is_ok()
@@ -432,7 +459,7 @@ impl Board {
                     }
                 }
             }
-            log::error!("NONE");
+            // log::error!("NONE");
             self.visits.insert(cursor, false);
             self.traces.insert(cursor, Trace::Unknown);
             bail!("No possible options");
@@ -476,12 +503,12 @@ impl Board {
             )
         } else {
             self.visits.insert(cursor, false);
-            log::error!("INVALID TRACE");
+            // log::error!("INVALID TRACE");
             bail!("Invalid trace!");
         };
 
         if res.is_err() {
-            log::error!("NO OPTIONS");
+            // log::error!("NO OPTIONS");
             self.visits.insert(cursor, false);
         }
 
